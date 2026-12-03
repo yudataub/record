@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><link rel="icon" type="image/png" sizes="32x32" href="https://www.kol-toda.co.il/icons/site-32.png"><link rel="apple-touch-icon" href="https://www.kol-toda.co.il/icons/site-180.png"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מקליט – הקול החמישי</title>
+<meta name="description" content="הקלטת שמע ל-MP3 ווידאו ל-MP4 ישירות מהדפדפן: מצלמה, מסך, או מסך עם המצלמה בעיגול בפינה. כל הקלטה נשמרת במאגר הקול החמישי.">
+<style>
+:root{--bg:#f4f1fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e0f0;--acc:#6d28d9;--acc2:#ede7fb;--rec:#dc2626;--ok:#15803d;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#15131c;--card:#221f2c;--ink:#ece8f6;--muted:#a49cbb;--line:#353047;--acc:#a78bfa;--acc2:#2e2840;--rec:#f87171;--ok:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{margin:0;font-size:26px}
+h2{font-size:19px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px 8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.tab.on{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+label{font-size:15px;color:var(--muted)}
+select,input[type=text],input[type=password],input[type=url],input[type=email],input[type=tel]{font:inherit;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
+input.name{width:100%}
+button{font:inherit;cursor:pointer}
+.btn{padding:10px 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
+.btn.ghost{background:var(--acc2);color:var(--acc)}
+.btn.small{padding:6px 11px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.icon{background:none;border:0;font-size:22px;padding:4px 8px}
+.big{display:flex;justify-content:center;align-items:center;gap:22px;margin:16px 0 6px}
+#recBtn{width:92px;height:92px;border-radius:50%;border:6px solid var(--acc2);background:var(--rec);color:#fff;font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(220,38,38,.35)}
+#recBtn.stop{border-radius:22px}
+#recBtn:disabled{opacity:.5}
+.round{width:58px;height:58px;border-radius:50%;border:0;background:var(--acc2);color:var(--acc);font-size:22px}
+.round:disabled{opacity:.35}
+#timer{text-align:center;font:700 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:1px}
+#timer.on{color:var(--rec)}
+#meter{height:10px;background:var(--acc2);border-radius:6px;overflow:hidden;margin:6px 0}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308 70%,#ef4444);transition:width .08s}
+#preview{width:100%;max-height:380px;background:#000;border-radius:12px;display:none}
+.status{min-height:24px;text-align:center;font-size:15px;color:var(--muted)}
+.status.err{color:var(--rec)} .status.ok{color:var(--ok)}
+.note{font-size:14px;color:var(--warn);margin:6px 0}
+.vset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.vset .sum{font-size:15px;color:var(--muted)}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec:first-child{border-top:0}
+.rec .t{font-weight:700;word-break:break-word}
+.rec .m{font-size:14px;color:var(--muted)}
+.rec audio,.rec video,#review audio,#review video{width:100%;margin-top:8px;border-radius:10px}
+.rec video,#review video{max-height:320px;background:#000}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prog{height:6px;background:var(--acc2);border-radius:4px;overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.empty{color:var(--muted);font-size:15px}
+.notice{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--acc2);font-size:15px;text-align:center}
+#review{border:2px solid var(--acc);border-radius:14px;padding:14px;margin-top:12px}
+#review .t{font-weight:700}
+#trimBox{margin-top:10px;padding:10px;border-radius:10px;background:var(--acc2)}
+#trimBox input[type=range]{width:100%;direction:ltr;accent-color:var(--acc)}
+#trimBox b{font-family:ui-monospace,Consolas,monospace}
+.m{font-size:14px;color:var(--muted)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#dlg input{width:100%;margin:4px 0 10px;direction:ltr;text-align:left}
+.choice{display:block;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;color:var(--ink);font-size:16px}
+.choice:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.choice small{display:block;color:var(--muted);font-size:14px;margin-right:24px}
+.choice.off{opacity:.45;cursor:default}
+#camPrev{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block;margin-top:6px}
+details{font-size:15px;color:var(--muted)} summary{cursor:pointer}
+footer{margin-top:24px;padding:14px 16px;border-radius:14px;background:var(--acc2);font-size:15px;text-align:center}
+footer a{color:var(--acc);font-weight:700}
+.hide-vid{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.ravbar{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#fef3c7,#fde68a);color:#78350f;font-size:15px}
+@media (prefers-color-scheme:dark){.ravbar{background:linear-gradient(90deg,#422006,#713f12);color:#fde68a}}
+.ravbar a{color:inherit;font-weight:700}
+.ravbar button{background:none;border:0;color:inherit;text-decoration:underline;font-size:14px;padding:0 4px}
+#rabbis .rec{padding:8px 0}
+#ravDlg input,#addRav input{width:100%;margin:4px 0 8px}
+#addRav{margin-top:10px;padding:10px;border-radius:10px;background:var(--acc2)}
+.bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+@media (min-width:480px){.bgs{grid-template-columns:repeat(4,1fr)}}
+.bgh{font-size:14px;font-weight:700;color:var(--muted);margin:8px 0 0}
+.bgs button{aspect-ratio:16/10;border:2px solid var(--line);border-radius:10px;background:var(--acc2) center/cover;color:var(--ink);font-size:14px;font-weight:700;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.bgs button small{font-weight:400;color:var(--muted);font-size:12px}
+.bgs button span{background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:1px 6px;margin-top:auto}
+.bgs button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#bgPrev{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block}
+</style><meta property="og:title" content="מקליט – הקול החמישי">
+<meta property="og:description" content="הקלטת שמע ל-MP3 ווידאו ל-MP4 ישירות מהדפדפן: מצלמה, מסך, או מסך עם המצלמה בעיגול בפינה. כל הקלטה נשמרת במאגר הקול החמישי.">
+<meta property="og:image" content="https://yudataub.github.io/kol-toda-og/og/sr-record-index.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://www.kol-toda.co.il/record/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="הקול החמישי – יהודה טאוב">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.kol-toda.co.il/record/">
+<script async src="https://www.kol-toda.co.il/a.js"></script>
+</head><body>
+<main>
+<header>
+  <h1>🎙️ מקליט</h1>
+  <button class="icon" id="setBtn" title="לבעל האתר" aria-label="הגדרות בעל האתר">⚙️</button>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="tab on" data-mode="audio" role="tab">🎧 שמע · MP3</button>
+  <button class="tab" data-mode="video" role="tab">🎥 וידאו · MP4</button>
+</div>
+
+<section class="card">
+  <div class="ravbar" id="ravBar" hidden></div>
+  <input class="name" id="name" type="text" aria-label="שם ההקלטה" placeholder="שם ההקלטה (לא חובה)">
+  <input class="name" id="by" type="text" aria-label="שם המרצה" placeholder="שם המרצה (יופיע בראש ספר השיעור)" style="margin-top:8px">
+  <div class="m" id="regLine" style="margin-top:6px"></div>
+  <div class="row" id="audioOpts">
+    <label>מיקרופון <select id="mic"><option value="">ברירת מחדל</option></select></label>
+    <label>איכות <select id="kbps"><option value="64">64 (דיבור, קטן)</option><option value="96">96</option><option value="128" selected>128 (מומלץ)</option><option value="192">192 (מוזיקה)</option></select></label>
+    <label><input type="checkbox" id="clean" checked> סינון רעשים</label>
+  </div>
+  <div class="vset" id="videoOpts" hidden>
+    <button class="btn ghost" id="vsetBtn">🎛️ הגדרות הקלטה</button>
+    <span class="sum" id="vsetSum"></span>
+  </div>
+  <div class="note" id="fmtNote" hidden></div>
+
+  <video id="preview" playsinline muted></video>
+  <div id="timer">00:00</div>
+  <div id="meter"><i></i></div>
+  <div class="big">
+    <button class="round" id="pauseBtn" disabled title="השהיה" aria-label="השהיה">⏸</button>
+    <button id="recBtn">הקלטה</button>
+    <span style="width:58px"></span>
+  </div>
+  <div class="status" id="status">לחצו "הקלטה" כדי להתחיל</div>
+  <div class="notice" id="sendNote" hidden>📤 בסיום, כל הקלטה נשלחת לשמירה במאגר הקול החמישי, ונכתבים ממנה תמלול וספר שיעור שנשלחים אליך. עותק נשאר גם אצלך במכשיר.</div>
+
+  <div id="review" hidden>
+    <div class="t" id="revTitle"></div>
+    <div id="revMedia"></div>
+    <div class="acts">
+      <button class="btn" id="sendNow">📤 שליחה עכשיו</button>
+      <button class="btn ghost" id="trimOpen">✂️ לגזור התחלה/סוף</button>
+    </div>
+    <div class="m" id="countdown"></div>
+    <div id="trimBox" hidden>
+      <div class="row">התחלה: <b id="tS">00:00</b> <button class="btn small ghost" id="setS">⇤ מהמקום שמתנגן</button></div>
+      <input type="range" id="rS" min="0" step="0.1" aria-label="נקודת התחלה">
+      <div class="row">סוף: <b id="tE">00:00</b> <button class="btn small ghost" id="setE">עד המקום שמתנגן ⇥</button></div>
+      <input type="range" id="rE" min="0" step="0.1" aria-label="נקודת סוף">
+      <div class="m" id="trimNote"></div>
+      <div class="acts"><button class="btn" id="trimDo">✂️ גזירה ושליחה</button><button class="btn ghost" id="trimCancel">ביטול</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>📁 ההקלטות שלי (במכשיר הזה)</h2>
+  <div id="list"><div class="empty">עוד אין הקלטות.</div></div>
+  <details style="margin-top:10px"><summary>איפה זה נשמר?</summary>
+    ההקלטות נשמרות בתוך הדפדפן במכשיר הזה, וכל קטע נשמר תוך כדי ההקלטה, כך שגם אם הדף נסגר באמצע ההקלטה תשוחזר בכניסה הבאה.
+    גם שליחה שנקטעה (למשל באין קליטה) ממשיכה מאותה נקודה כשהרשת חוזרת או בכניסה הבאה.
+    ניקוי נתוני הדפדפן מוחק את העותק במכשיר, ולכן כדאי להוריד קובץ. <span id="quota"></span>
+  </details>
+</section>
+
+<section class="card" id="driveCard" hidden>
+  <h2>☁️ כל ההקלטות שנשלחו (בדרייב)</h2>
+  <div id="driveBox" class="empty"></div>
+</section>
+
+<footer>📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/">חיפוש במאגר</a> · <a href="https://www.kol-toda.co.il/">המאגר המלא</a></footer>
+</main>
+
+<dialog id="vdlg">
+  <h2>🎛️ הגדרות הקלטת וידאו</h2>
+  <label class="choice"><input type="radio" name="layout" value="camera" checked> 📷 מצלמה מלאה
+    <small>מה שהמצלמה רואה, על כל המסך</small></label>
+  <label class="choice" data-screen><input type="radio" name="layout" value="screenCam"> 🖥️ המסך + המצלמה בעיגול בפינה
+    <small>כמו בזום: מצגת או דף באתר, ואתם בעיגול קטן בפינה</small></label>
+  <label class="choice" data-screen><input type="radio" name="layout" value="screen"> 🖥️ המסך בלבד
+    <small>בלי מצלמה, עם הקול מהמיקרופון</small></label>
+  <div class="note" id="noScreen" hidden>הקלטת מסך אפשרית רק במחשב (כרום, אדג' או פיירפוקס).</div>
+  <div id="circleOpts">
+    <div class="row">
+      <label>מיקום העיגול <select id="camPos">
+        <option value="bottom-left">למטה משמאל</option><option value="bottom-right">למטה מימין</option>
+        <option value="top-left">למעלה משמאל</option><option value="top-right">למעלה מימין</option></select></label>
+      <label>גודל <select id="camSize"><option value="16">קטן</option><option value="22">בינוני</option><option value="30">גדול</option></select></label>
+    </div>
+    <canvas id="camPrev" width="640" height="360" aria-label="תצוגה מקדימה של מיקום העיגול"></canvas>
+  </div>
+  <div id="bgOpts">
+    <h2 style="font-size:17px;margin:14px 0 4px">🪄 רקע מאחוריכם (כמו בזום)</h2>
+    <div id="bgChoices"></div>
+    <input type="file" id="bgFile" accept="image/*" hidden>
+    <div class="m">המצלמה לא מודדת מרחק, ולכן הרקע מוחלף לפי זיהוי האדם: כל מה שמסביבכם מוחלף, גם אם הוא קרוב (כיסא, שולחן).</div>
+    <div class="row"><button type="button" class="btn small ghost" id="bgPrevBtn">👁 תצוגה חיה מהמצלמה</button> <span class="m" id="bgPrevMsg"></span></div>
+    <canvas id="bgPrev" width="640" height="360" hidden aria-label="תצוגה חיה של הרקע"></canvas>
+  </div>
+  <div class="row">
+    <label>מצלמה <select id="facing"><option value="user">קדמית</option><option value="environment">אחורית</option></select></label>
+    <label>איכות <select id="vq"><option value="720">720p</option><option value="1080">1080p</option><option value="480">480p (קטן)</option></select></label>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="vdlgOk">אישור</button></div>
+</dialog>
+
+<dialog id="dlg">
+  <h2>⚙️ לבעל האתר</h2>
+  <label for="cfgUrl">כתובת השרת (מסתיימת ב-‎/exec)</label>
+  <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+  <label for="cfgCode">קוד לצפייה בכל ההקלטות</label>
+  <input id="cfgCode" type="password" autocomplete="off">
+  <div class="status" id="cfgStatus"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn ghost" id="cfgClose">סגירה</button>
+    <button class="btn" id="cfgSave">בדיקה ושמירה</button>
+  </div>
+  <div id="ownerRav" hidden>
+    <h2 style="margin-top:14px">🎓 רבנים עם דף שיעורים</h2>
+    <div class="m">כל הקלטה של רב נשמרת גם בדף השיעורים שלו בגיטהאב. שולחים לרב את הקישור האישי ואת הקוד שלו.</div>
+    <div id="rabbis" class="m">טוען…</div>
+    <div id="addRav">
+      <b>הוספת רב</b>
+      <input id="ravName" type="text" placeholder="שם, למשל: הרב משה כהן">
+      <input id="ravSlug" type="text" dir="ltr" placeholder="שם באנגלית לכתובת, למשל: moshe-cohen">
+      <input id="ravCodeNew" type="text" dir="ltr" placeholder="קוד אישי לרב (4 תווים לפחות)">
+      <button class="btn small" id="ravAdd">➕ הוספה</button> <span class="m" id="ravAddMsg"></span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="ravDlg">
+  <h2>🎓 כניסה לדף השיעורים</h2>
+  <p class="m" id="ravDlgTxt">הכניסו את הקוד האישי שקיבלתם. אחרי זה כל הקלטה שלכם במכשיר הזה תישמר גם בדף השיעורים שלכם.</p>
+  <input id="ravCodeIn" type="password" dir="ltr" autocomplete="off" aria-label="קוד אישי">
+  <div class="status" id="ravDlgStatus"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn ghost" id="ravDlgClose">לא עכשיו</button>
+    <button class="btn" id="ravDlgOk">כניסה</button>
+  </div>
+</dialog>
+
+<dialog id="regDlg">
+  <h2>📝 הרשמה למקליט</h2>
+  <p class="m">נרשמים פעם אחת במכשיר הזה. מכל הקלטה נכתבים תמלול וספר שיעור, והם נשלחים אליכם למייל או לווטסאפ.</p>
+  <label for="regName">השם שלך</label>
+  <input id="regName" type="text" maxlength="60" style="width:100%;margin:4px 0 10px" autocomplete="name">
+  <label for="regMail">מייל</label>
+  <input id="regMail" type="email" maxlength="120" dir="ltr" style="width:100%;margin:4px 0 10px" placeholder="name@example.com" autocomplete="email">
+  <label for="regWa">ווטסאפ</label>
+  <input id="regWa" type="tel" maxlength="20" dir="ltr" style="width:100%;margin:4px 0 6px" placeholder="050-0000000" autocomplete="tel">
+  <div class="m">חובה למלא שם, ולפחות מייל או ווטסאפ.</div>
+  <div class="status" id="regStatus"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn ghost" id="regCancel" hidden>ביטול</button>
+    <button class="btn" id="regOk">הרשמה</button>
+  </div>
+</dialog>
+
+<script src="lame.min.js"></script>
+<script>
+"use strict";
+// כתובת שרת הדרייב (Apps Script, הקוד ב-record-server/drive-server.gs). בעל האתר יכול לעקוף ב-⚙️.
+const DRIVE_URL = "https://script.google.com/macros/s/AKfycbxB81FyVaSuqB7e1kC2cX2CUcaghD5q2df5uxQmkR5z6qo9CZrFFaxAhoEHT-9t4u3uCw/exec";
+const DIRECT_MAX = 25 * 1024 * 1024;              // גיבוי: קובץ קטן נשלח דרך השרת אם ההעלאה הישירה לדרייב לא נפתחה
+const CHUNK = window.KT_TEST_CHUNK || 8 * 1024 * 1024; // מקטע העלאה; חייב להיות כפולה של 256KB
+const KEYFRAME_MS = 2000;                          // פריים-מפתח כל 2 שניות: הגזירה מתחילה רק בפריים-מפתח
+const REVIEW_SECONDS = 30;                         // אחרי ההקלטה: זמן לגזירה לפני שליחה אוטומטית
+const FPS = 30;
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d = "") { try { return localStorage.getItem("ktrec." + k) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("ktrec." + k, v); } catch (e) {} }
+};
+const cfg = () => ({ url: store.get("url") || DRIVE_URL, code: store.get("code") });
+
+// ---------- הרשמה (חובה לפני שימוש, מ-15.11.2026) ----------
+// הפרטים נשמרים במכשיר ונשלחים לשרת התמלול (kol-toda.co.il/tamlul, C:/Users/User/kol-upload). אחרי כל העלאה
+// המקליט מדווח לשרת הזה של מי הקובץ, וכך התמלול וספר השיעור נשלחים למייל או לווטסאפ של מי שהקליט.
+const TAMLUL_URL = "https://script.google.com/macros/s/AKfycbx90lE79ZLZBIXpSf94bfZ0_MJbVz70Ck_somZa9-EPe2SbZvTmP9C-zOn5INdEiXef/exec";
+const reg = () => { try { const r = JSON.parse(store.get("reg") || "null"); return r && r.name && (r.email || r.whatsapp) ? r : null; } catch (e) { return null; } };
+async function tamlul(body) {
+  const r = await fetch(TAMLUL_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  return r.json();
+}
+function showReg() {
+  const r = reg();
+  $("regLine").innerHTML = r ? `רשום: <b>${esc(r.name)}</b> · התמלול והספר יישלחו ל-<bdi>${esc(r.email || r.whatsapp)}</bdi> <button class="btn ghost small" id="regEdit">עריכה</button>` : "";
+  if (r) { $("regEdit").onclick = () => askReg(true); if (!$("by").value) { $("by").value = r.name; store.set("by", r.name); } }
+}
+function askReg(canCancel) {
+  const r = reg() || {};
+  $("regName").value = r.name || store.get("by"); $("regMail").value = r.email || ""; $("regWa").value = r.whatsapp || "";
+  $("regStatus").textContent = ""; $("regCancel").hidden = !canCancel;
+  if (!$("regDlg").open) $("regDlg").showModal();
+}
+// בלי הרשמה אי אפשר לסגור את החלון (גם לא ב-Esc)
+function regInit() {
+  $("regDlg").addEventListener("cancel", e => { if (!reg()) e.preventDefault(); });
+  $("regCancel").onclick = () => $("regDlg").close();
+  $("regOk").onclick = async () => {
+    const name = $("regName").value.trim(), email = $("regMail").value.trim(), whatsapp = $("regWa").value.trim(), st = $("regStatus");
+    const bad = m => { st.className = "status err"; st.textContent = m; };
+    if (!name) return bad("חסר שם");
+    if (!email && !whatsapp) return bad("צריך למלא מייל או ווטסאפ");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("כתובת המייל לא תקינה");
+    if (whatsapp && whatsapp.replace(/\D/g, "").length < 9) return bad("מספר הווטסאפ לא תקין");
+    st.className = "status"; st.textContent = "נרשם…"; $("regOk").disabled = true;
+    try {
+      const j = await tamlul({ action: "register", name, email, whatsapp });
+      if (!j.ok) throw new Error(j.error);
+      store.set("reg", JSON.stringify({ name, email, whatsapp }));
+      $("regDlg").close(); showReg();
+    } catch (e) { bad("ההרשמה לא הצליחה: " + (e.message || "אין חיבור") + ". נסו שוב"); }
+    $("regOk").disabled = false;
+  };
+  showReg();
+  if (!reg()) askReg(false);
+}
+// אחרי העלאה: של מי הקובץ. שלושה ניסיונות; כישלון לא מפריע להקלטה (אז רק לא יישלחו התמלול והספר)
+async function reportOwner(fileId, rec) {
+  const r = reg(); if (!r || !fileId) return;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const j = await tamlul({ action: "rec_owner", fileId, speaker: rec.by || store.get("by") || r.name, name: r.name, email: r.email, whatsapp: r.whatsapp });
+      if (j.ok || !/שעה/.test(j.error || "")) return;
+    } catch (e) {}
+    await new Promise(res => setTimeout(res, 4000 * (i + 1)));
+  }
+}
+
+// ---------- IndexedDB ----------
+let dbp;
+function db() {
+  return dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open("kt-record", 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore("recs", { keyPath: "id" });
+      d.createObjectStore("live", { keyPath: "recId" });
+      d.createObjectStore("chunks", { autoIncrement: true }).createIndex("recId", "recId");
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx(names, mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction(names, mode);
+    let out;
+    Promise.resolve(fn(...[].concat(names).map(n => t.objectStore(n)))).then(v => out = v);
+    t.oncomplete = () => res(out);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const getRec = id => tx("recs", "readonly", s => req(s.get(id)));
+const putRec = rec => tx("recs", "readwrite", s => s.put(rec));
+
+async function chunksOf(recId) {
+  return tx("chunks", "readonly", s => req(s.index("recId").getAll(recId)));
+}
+async function dropLive(recId) {
+  await tx(["chunks", "live"], "readwrite", async (c, l) => {
+    const keys = await req(c.index("recId").getAllKeys(recId));
+    keys.forEach(k => c.delete(k));
+    l.delete(recId);
+  });
+}
+
+// ---------- מצב ----------
+let mode = "audio";
+let R = null;        // ההקלטה הנוכחית
+let wakeLock = null;
+
+const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); };
+const size = b => "⁦" + (b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB") + "⁩";
+function status(t, cls = "") { const s = $("status"); s.textContent = t; s.className = "status " + cls; }
+function defaultName() {
+  const d = new Date();
+  return "הקלטה " + d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear() + " " +
+    String(d.getHours()).padStart(2, "0") + "-" + String(d.getMinutes()).padStart(2, "0");
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fileName = rec => rec.name.replace(/[\\/:*?"<>|]/g, " ") + "." + rec.ext;
+const canScreen = !!navigator.mediaDevices?.getDisplayMedia;
+
+// ---------- הגדרות וידאו ----------
+const V = {
+  layout: store.get("layout", "camera"),
+  camPos: store.get("camPos", "bottom-left"),
+  camSize: +store.get("camSize", "22"),
+  facing: store.get("facing", "user"),
+  vq: store.get("vq", "720"),
+  bg: store.get("bg", "none")          // none | blur | img:seforim | img:jerusalem | img:study | img:custom
+};
+if (!canScreen) V.layout = "camera";
+if (V.bg === "img:custom" && !store.get("bgCustom")) V.bg = "none";
+const LAYOUT_NAMES = { camera: "📷 מצלמה מלאה", screenCam: "🖥️ מסך + מצלמה בעיגול", screen: "🖥️ מסך בלבד" };
+// רקעים מוכנים (נוצרו ב-Codex במיוחד לשיעור תורני). bg-<id>.webp לרקע, bg-<id>-t.webp לתמונה הקטנה
+const BG_LIST = [
+  ["תורה וירושלים", [["seforim", "ספרייה"], ["beitmidrash", "בית מדרש"], ["aron", "ארון קודש"], ["desk", "שולחן לימוד"],
+                     ["kotel", "הכותל"], ["jerusalem", "אבן ירושלמית"], ["alley", "העיר העתיקה"], ["study", "חדר עבודה"]]],
+  ["נופי טבע", [["galilee", "גבעות הגליל"], ["kinneret", "הכנרת"], ["waterfall", "מפל"], ["forest", "יער"],
+               ["negev", "הנגב"], ["sea", "הים בשקיעה"], ["wheat", "שדה חיטה"], ["lake", "אגם בהרים"]]]
+];
+const BG_IDS = new Set(BG_LIST.flatMap(g => g[1].map(x => x[0])));
+const BG_NAMES = { none: "", blur: " · רקע מטושטש", "img:custom": " · רקע משלי" };
+BG_LIST.forEach(g => g[1].forEach(([id, name]) => BG_NAMES["img:" + id] = " · רקע " + name));
+(function buildBgChoices() {
+  const btn = (bg, html, thumb) => `<button type="button" data-bg="${bg}"${thumb ? ` style="background-image:url(${thumb})"` : ""}>${html}</button>`;
+  let h = '<div class="bgs">' + btn("none", "ללא<br><small>הבית כמו שהוא</small>") + btn("blur", "טשטוש<br><small>הבית מטושטש</small>") +
+    btn("img:custom", "<span>📁 תמונה משלי</span>").replace("<button", '<button id="bgCustomBtn"') + "</div>";
+  for (const [title, items] of BG_LIST)
+    h += `<div class="bgh">${title}</div><div class="bgs">` + items.map(([id, name]) => btn("img:" + id, `<span>${name}</span>`, `bg-${id}-t.webp`)).join("") + "</div>";
+  $("bgChoices").innerHTML = h;
+})();
+if (V.bg.startsWith("img:") && V.bg !== "img:custom" && !BG_IDS.has(V.bg.slice(4))) V.bg = "none";
+function showVset() { $("vsetSum").textContent = LAYOUT_NAMES[V.layout] + (V.layout === "screen" ? "" : BG_NAMES[V.bg] || "") + " · " + V.vq + "p"; }
+
+let pickBg = V.bg;
+function markBg() {
+  document.querySelectorAll("#bgChoices button").forEach(b => b.classList.toggle("on", b.dataset.bg === pickBg));
+  const c = store.get("bgCustom");
+  if (c) $("bgCustomBtn").style.backgroundImage = `url(${c})`;
+}
+function openVset() {
+  document.querySelector(`input[name=layout][value=${V.layout}]`).checked = true;
+  $("camPos").value = V.camPos; $("camSize").value = String(V.camSize); $("facing").value = V.facing; $("vq").value = V.vq;
+  pickBg = V.bg; markBg();
+  document.querySelectorAll("[data-screen]").forEach(l => { l.classList.toggle("off", !canScreen); l.querySelector("input").disabled = !canScreen; });
+  $("noScreen").hidden = canScreen;
+  syncVsetDialog();
+  $("vdlg").showModal();
+}
+function syncVsetDialog() {
+  const lay = document.querySelector("input[name=layout]:checked").value;
+  $("circleOpts").hidden = lay !== "screenCam";
+  $("facing").parentElement.hidden = lay === "screen";
+  $("bgOpts").hidden = lay === "screen";
+  if (lay === "screen") stopBgPreview();
+  if (lay === "screenCam") drawPreview();
+}
+$("bgChoices").onclick = e => {
+  const b = e.target.closest("button[data-bg]"); if (!b) return;
+  if (b.dataset.bg === "img:custom" && (!store.get("bgCustom") || pickBg === "img:custom")) { $("bgFile").click(); return; }
+  pickBg = b.dataset.bg; markBg(); if (bgPrev) startBgPreview();
+};
+// תמונה משלי: מוקטנת ל-JPEG ברוחב 1280 ונשמרת בדפדפן (מספיק בהרבה לרקע)
+$("bgFile").onchange = () => {
+  const f = $("bgFile").files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    store.set("bgCustom", c.toDataURL("image/jpeg", 0.85));
+    if (!store.get("bgCustom")) { $("bgPrevMsg").textContent = "⚠️ הדפדפן לא שמר את התמונה"; return; }
+    pickBg = "img:custom"; markBg(); if (bgPrev) startBgPreview();
+  };
+  img.src = url; $("bgFile").value = "";
+};
+
+// תצוגה חיה בתוך ההגדרות: רואים בדיוק מה יוקלט
+let bgPrev = null;
+async function startBgPreview() {
+  stopBgPreview();
+  const msg = $("bgPrevMsg"), c = $("bgPrev");
+  msg.textContent = pickBg === "none" ? "" : "טוען את זיהוי הרקע… (בפעם הראשונה עד חצי דקה)";
+  const me = bgPrev = { stop: [] };
+  try {
+    const s = await gum({ video: { facingMode: $("facing").value, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    me.stop.push(() => s.getTracks().forEach(t => t.stop()));
+    if (bgPrev !== me) return me.stop.forEach(f => f());
+    const v = await hiddenVideo(s); me.stop.push(() => v.remove());
+    const vb = await createVB(pickBg, 640, "high");
+    if (vb) me.stop.push(() => vb.close());
+    if (bgPrev !== me) return me.stop.forEach(f => f());
+    c.hidden = false; msg.textContent = "";
+    const x = c.getContext("2d");
+    const loop = () => {
+      if (bgPrev !== me) return;
+      const src = vb ? vb.process(v) : v;
+      const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+      if (sw) { const k = Math.max(c.width / sw, c.height / sh); x.drawImage(src, (c.width - sw * k) / 2, (c.height - sh * k) / 2, sw * k, sh * k); }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) { msg.textContent = "⚠️ " + (e.name === "NotAllowedError" ? "אין הרשאה למצלמה" : e.message); }
+}
+function stopBgPreview() {
+  if (bgPrev) { bgPrev.stop.forEach(f => { try { f(); } catch (e) {} }); bgPrev = null; }
+  $("bgPrev").hidden = true;
+}
+$("bgPrevBtn").onclick = () => bgPrev ? stopBgPreview() : startBgPreview();
+$("vdlg").addEventListener("close", stopBgPreview);
+
+// ---------- רקע וירטואלי (מהתוסף המקליט: virtual-background.js) ----------
+// MediaPipe מזהה בכל פריים איפה האדם, ומה שמסביבו מוחלף בטשטוש או בתמונה.
+// הספרייה (12MB) נטענת מ-jsdelivr רק כשבוחרים רקע; המודל הקטן (250KB) יושב כאן.
+const MP_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.0.1/";
+let visionP = null;
+const vision = () => visionP ||= import(MP_CDN + "vision_bundle.mjs");
+// המודל המדויק (16MB, מזהה שיער, זקן, פנים ובגדים) נותן שוליים נקיים בהרבה מהמודל הקטן (250KB).
+// נטען מהשרת של גוגל, פעם אחת, רק כשבוחרים רקע. KT_SEG="small" בכתובת/בבדיקה מחזיר את הקטן
+const SEG_MULTI_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite";
+// "high": המודל המדויק על כרטיס המסך (Intel UHD 770: כ-24ms לפריים). "fast": המודל הקטן על המעבד (כ-12ms).
+// ?seg=small בכתובת מכריח את המהיר (לבדיקה)
+const SEG_FORCE_FAST = (window.KT_SEG || new URLSearchParams(location.search).get("seg")) === "small";
+const segs = {};
+function segmenter(kind) {   // אחד מכל סוג לכל הדף: יצירה עולה כמה שניות
+  return segs[kind] ||= vision().then(({ ImageSegmenter }) =>
+    ImageSegmenter.createFromOptions({ wasmLoaderPath: MP_CDN + "wasm/vision_wasm_internal.js", wasmBinaryPath: MP_CDN + "wasm/vision_wasm_internal.wasm" }, {
+      baseOptions: kind === "high" ? { modelAssetPath: SEG_MULTI_URL, delegate: "GPU" }
+        // CPU ולא GPU במהיר: בהקלטת מסך החלון עובר לרקע, כרום מאט את ה-GPU של הדף והפריימים היו נתקעים
+        : { modelAssetPath: new URL("selfie_segmenter.tflite", location.href).href, delegate: "CPU" },
+      runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false })).catch(e => { delete segs[kind]; throw e; });
+}
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("תמונת הרקע לא נטענה")); i.src = src; });
+
+// מחזיר null כשאין רקע, אחרת { process(video) → canvas, close() }.
+// quality "high": מודל מדויק על כרטיס המסך; אם הוא לא נטען או איטי מדי במחשב הזה – עובר לבד למהיר
+async function createVB(bg, maxW, quality) {
+  if (!bg || bg === "none") return null;
+  let kind = quality === "high" && !SEG_FORCE_FAST ? "high" : "fast", seg;
+  try { seg = await segmenter(kind); }
+  catch (e) { if (kind === "fast") throw e; kind = "fast"; seg = await segmenter(kind); }
+  let slowSum = 0, slowN = 0, switching = false;
+  const bgImage = bg.startsWith("img:") ? await loadImg(bg === "img:custom" ? store.get("bgCustom") : "bg-" + bg.slice(4) + ".webp") : null;
+  const mk = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d")]; };
+  const [out, oc] = mk(), [person, pc] = mk(), [mask, mc] = mk(), [inp, ic] = mk();
+  let px = null, lastTs = -1, n = 0, closed = false, prev = null, er = null;
+  function updateMask(v) {
+    // המודל רואה 256 פיקסלים; הקטנה מראש חוסכת את ההקטנה האיטית שבתוך ה-wasm
+    const w = 256, h = Math.round(w * v.videoHeight / v.videoWidth);
+    if (inp.width !== w || inp.height !== h) { inp.width = w; inp.height = h; }
+    ic.drawImage(v, 0, 0, w, h);
+    let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
+    const multi = kind === "high";   // במודל המדויק [0] = הסתברות לרקע
+    const res = seg.segmentForVideo(inp, ts);
+    try {
+      const cm = res.confidenceMasks[0], vals = cm.getAsFloat32Array(), mw = cm.width, mh = cm.height, N = mw * mh;
+      if (mask.width !== mw || mask.height !== mh || !px) { mask.width = mw; mask.height = mh; px = mc.createImageData(mw, mh); prev = null; }
+      if (!prev) { prev = new Float32Array(N); er = new Float32Array(N); for (let i = 0; i < N; i++) prev[i] = multi ? 1 - vals[i] : vals[i]; }
+      // 1. ממוצע עם הפריים הקודם: השוליים לא מהבהבים
+      for (let i = 0; i < N; i++) prev[i] = prev[i] * 0.45 + (multi ? 1 - vals[i] : vals[i]) * 0.55;
+      // 2. כרסום של פיקסל אחד פנימה: השוליים נופלים בתוך האדם ולא על הקיר שמאחוריו ("הילה")
+      for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+        let m = prev[y * mw + x];
+        if (x > 0) m = Math.min(m, prev[y * mw + x - 1]); if (x < mw - 1) m = Math.min(m, prev[y * mw + x + 1]);
+        if (y > 0) m = Math.min(m, prev[(y - 1) * mw + x]); if (y < mh - 1) m = Math.min(m, prev[(y + 1) * mw + x]);
+        er[y * mw + x] = m;
+      }
+      // 3. מעבר חד: מ-0.45 עד 0.75. ההגדלה לגודל הווידאו (bilinear) נותנת ריכוך טבעי של כמה פיקסלים
+      for (let i = 0; i < N; i++) px.data[i * 4 + 3] = Math.max(0, Math.min(255, (er[i] - 0.45) / 0.3 * 255));
+      mc.putImageData(px, 0, 0);
+    } finally { res.close(); }
+  }
+  function process(v) {
+    if (closed || !v.videoWidth) return v;
+    const k = Math.min(1, maxW / v.videoWidth), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+    if (out.width !== w || out.height !== h) { out.width = person.width = w; out.height = person.height = h; }
+    if (!px || n % (kind === "high" ? 3 : 2) === 0) {   // זיהוי בחלק מהפריימים (המדויק: 1 מ-3), והמסכה האחרונה משמשת בינתיים
+      const t0 = performance.now();
+      updateMask(v);
+      if (kind === "high" && !switching && ++slowN > 5 && (slowSum += performance.now() - t0) / (slowN - 5) > 70 && slowN > 25) {
+        switching = true;   // המחשב לא עומד בזה: עוברים למהיר בלי לעצור את ההקלטה
+        segmenter("fast").then(f => { seg = f; kind = "fast"; prev = null; }).catch(() => {});
+      }
+    }
+    n++;
+    pc.globalCompositeOperation = "copy"; pc.drawImage(v, 0, 0, w, h);
+    pc.globalCompositeOperation = "destination-in"; pc.imageSmoothingEnabled = true; pc.imageSmoothingQuality = "high";
+    pc.drawImage(mask, 0, 0, w, h);
+    pc.globalCompositeOperation = "source-over";
+    if (bg === "blur") { oc.filter = `blur(${Math.max(6, Math.round(w * 0.02))}px)`; oc.drawImage(v, 0, 0, w, h); oc.filter = "none"; }
+    else if (bgImage) { const s = Math.max(w / bgImage.width, h / bgImage.height), dw = bgImage.width * s, dh = bgImage.height * s; oc.drawImage(bgImage, (w - dw) / 2, (h - dh) / 2, dw, dh); }
+    oc.drawImage(person, 0, 0);
+    return out;
+  }
+  return { process, close() { closed = true; } };
+}
+
+// וידאו המצלמה עם הרקע, כמסלול וידאו להקלטה. בלי רקע: המצלמה עצמה
+async function cameraWithBg(camStream, r, maxW) {
+  const raw = camStream.getVideoTracks()[0];
+  if (V.bg === "none") return { track: raw };
+  let vb;
+  try { status("טוען את הרקע… (בפעם הראשונה עד חצי דקה)"); vb = await createVB(V.bg, maxW, maxW > 700 ? "high" : "fast"); }
+  catch (e) { status("⚠️ הרקע לא נטען, מקליט בלי רקע: " + e.message, "err"); return { track: raw }; }
+  const v = await hiddenVideo(new MediaStream([raw]));
+  r.stops.push(() => { vb.close(); v.srcObject = null; v.remove(); });
+  return { track: null, vb, video: v };
+}
+function drawPreview() {
+  const c = $("camPrev"), x = c.getContext("2d"), W = c.width, H = c.height;
+  x.fillStyle = "#f8fafc"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#6d28d9"; x.fillRect(0, 0, W, 46);
+  x.fillStyle = "#fff"; x.font = "bold 22px Arial"; x.direction = "rtl"; x.textAlign = "center"; x.fillText("המצגת שלכם", W / 2, 31);
+  x.fillStyle = "#cbd5e1"; for (let i = 0; i < 5; i++) x.fillRect(W * 0.2, 80 + i * 40, W * 0.6 * (1 - i * 0.08), 14);
+  drawCircle(x, W, H, null, { camPos: $("camPos").value, camSize: +$("camSize").value });
+}
+document.querySelectorAll("input[name=layout]").forEach(r => r.onchange = syncVsetDialog);
+$("camPos").onchange = $("camSize").onchange = drawPreview;
+$("vsetBtn").onclick = openVset;
+$("vdlgOk").onclick = () => {
+  V.layout = document.querySelector("input[name=layout]:checked").value;
+  V.camPos = $("camPos").value; V.camSize = +$("camSize").value; V.facing = $("facing").value; V.vq = $("vq").value;
+  V.bg = pickBg;
+  for (const k in V) store.set(k, String(V[k]));
+  showVset(); $("vdlg").close();
+};
+
+// העיגול של המצלמה (אותה פונקציה לתצוגה המקדימה ולהקלטה, כמו בתוסף המקליט)
+function drawCircle(ctx, W, H, video, s) {
+  const d = Math.round(Math.min(W, H) * s.camSize / 100), m = Math.round(Math.min(W, H) * 0.03);
+  const [v, h] = s.camPos.split("-");
+  const x = h === "left" ? m : W - m - d, y = v === "top" ? m : H - m - d;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2); ctx.clip();
+  if (video && (video.videoWidth || video.width)) {
+    const sw = video.videoWidth || video.width, sh = video.videoHeight || video.height, side = Math.min(sw, sh);   // חיתוך ריבוע מהמרכז, בלי למתוח את הפנים
+    ctx.drawImage(video, (sw - side) / 2, (sh - side) / 2, side, side, x, y, d, d);
+  } else {
+    ctx.fillStyle = "#475569"; ctx.fillRect(x, y, d, d);
+    ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(x + d / 2, y + d * 0.4, d * 0.17, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + d / 2, y + d * 0.95, d * 0.33, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(2, d * 0.025); ctx.strokeStyle = "#fff"; ctx.stroke();
+}
+
+// ---------- פורמט הווידאו ----------
+// כרום 154 ומעלה עלול לקרוס בהקלטת H.264 לתוך MP4 (באג בכרום, נמצא בתוסף המקליט ב-10.2026).
+// לכן בדפדפני כרומיום מקליטים WebM ומעבירים ל-MP4 בסיום, בלי קידוד מחדש (Mediabunny).
+// בספארי (אייפון) מקליטים MP4 ישירות. avc3 לפני avc1: שינוי רזולוציה באמצע (החלפת חלון משותף)
+// לא הורס את הקובץ.
+const isChromium = !!navigator.userAgentData?.brands?.some(b => /Chromium/.test(b.brand)) || /Chrome\/|Edg\//.test(navigator.userAgent);
+function videoMime() {
+  if (!window.MediaRecorder) return null;
+  const webm = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const mp4 = ["video/mp4;codecs=avc3.42E01E,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4"];
+  const order = isChromium ? webm.concat(mp4) : mp4.concat(webm);
+  return order.find(m => MediaRecorder.isTypeSupported(m)) || "";
+}
+function updateNote() {
+  const n = $("fmtNote");
+  if (!navigator.mediaDevices?.getUserMedia) { n.hidden = false; n.textContent = "הדפדפן הזה לא מאפשר הקלטה. נסו כרום, אדג' או ספארי עדכני."; return; }
+  n.hidden = !(mode === "video" && videoMime() === null);
+  n.textContent = "הדפדפן הזה לא תומך בהקלטת וידאו.";
+}
+
+let mbP = null;
+const mediabunny = () => mbP ||= import("./mediabunny.min.mjs");
+
+// ממיר/גוזר בלי קידוד מחדש. outFmt: "mp4" | "webm" | "mp3". trim: {start,end} או null
+async function remux(blob, outFmt, trim) {
+  const mb = await mediabunny();
+  const input = new mb.Input({ source: new mb.BlobSource(blob), formats: mb.ALL_FORMATS });
+  try {
+    let start = trim ? trim.start : 0;
+    if (trim && start > 0) {   // ההתחלה זזה לפריים-המפתח שלפניה, אחרת נגנים מציגים שנייה קפואה
+      const vt = await input.getPrimaryVideoTrack();
+      if (vt) { const p = await new mb.EncodedPacketSink(vt).getKeyPacket(start); start = p ? Math.max(0, p.timestamp) : 0; }
+    }
+    const format = outFmt === "mp4" ? new mb.Mp4OutputFormat({ fastStart: "fragmented" })
+                 : outFmt === "webm" ? new mb.WebMOutputFormat({ appendOnly: true })
+                 : new mb.Mp3OutputFormat();
+    const parts = []; let written = 0;
+    const target = new mb.StreamTarget(new WritableStream({ write(c) {
+      if (c.position !== written) throw new Error("הפלט לא נכתב ברצף");
+      parts.push(c.data); written += c.data.byteLength;
+    } }), { chunked: true });
+    const output = new mb.Output({ format, target });
+    const opts = { input, output, showWarnings: false };
+    if (trim) { opts.trim = { start, end: trim.end }; opts.copy = { shiftTolerance: Infinity, boundaryPolicy: "expand" }; }
+    const conv = await mb.Conversion.init(opts);
+    if (!conv.isValid || conv.discardedTracks.length) throw new Error("לא ניתן להמיר את הקובץ");
+    await conv.execute();
+    const mime = outFmt === "mp4" ? "video/mp4" : outFmt === "webm" ? "video/webm" : "audio/mpeg";
+    return { blob: new Blob(parts, { type: mime }), start };
+  } finally { input.dispose(); }
+}
+
+// ---------- בחירת מצב ----------
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  if (R) return;
+  mode = b.dataset.mode;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  $("audioOpts").hidden = mode !== "audio";
+  $("videoOpts").hidden = mode !== "video";
+  updateNote();
+});
+
+async function fillMics() {
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const sel = $("mic"), cur = sel.value || store.get("mic");
+    const mics = devs.filter(d => d.kind === "audioinput" && d.deviceId && d.deviceId !== "default");
+    sel.innerHTML = '<option value="">ברירת מחדל</option>' +
+      mics.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "מיקרופון " + (i + 1))}</option>`).join("");
+    if (mics.some(d => d.deviceId === cur)) sel.value = cur;
+  } catch (e) {}
+}
+$("mic").onchange = () => store.set("mic", $("mic").value);
+
+function audioConstraints() {
+  const c = { echoCancellation: $("clean").checked, noiseSuppression: $("clean").checked, autoGainControl: $("clean").checked };
+  if ($("mic").value) c.deviceId = { ideal: $("mic").value };
+  return c;
+}
+
+// getUserMedia עם נפילה לאחור: מכשיר שנבחר ונותק → ברירת המחדל. אין מצלמה/מיקרופון בכלל → הודעה ברורה
+// (במקום "Requested device not found" של הדפדפן)
+async function gum(c) {
+  try { return await navigator.mediaDevices.getUserMedia(c); }
+  catch (e) {
+    if (!/NotFound|Overconstrained|NotReadable/.test(e.name)) throw e;
+    const c2 = JSON.parse(JSON.stringify(c));
+    if (c2.audio && typeof c2.audio === "object") delete c2.audio.deviceId;
+    if (c2.video && typeof c2.video === "object") delete c2.video.facingMode;
+    if ($("mic").value) { $("mic").value = ""; store.set("mic", ""); }
+    try { return await navigator.mediaDevices.getUserMedia(c2); }
+    catch (e2) {
+      if (e2.name === "NotAllowedError") throw e2;
+      const busy = e2.name === "NotReadableError" ? " (אולי תוכנה אחרת, כמו זום, משתמשת בה עכשיו)" : "";
+      let devs = [];
+      try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (x) {}
+      const noCam = c2.video && !devs.some(d => d.kind === "videoinput");
+      const noMic = c2.audio && !devs.some(d => d.kind === "audioinput");
+      throw Object.assign(new Error(
+        noCam ? "לא נמצאה מצלמה במכשיר. אפשר להקליט שמע (MP3), או לבחור ב-🎛️ הגדרות \"המסך בלבד\"." :
+        noMic ? "לא נמצא מיקרופון במכשיר. בדקו שהמיקרופון מחובר ומופעל בהגדרות הקול של המחשב." :
+        (c2.video ? "המצלמה או המיקרופון לא נפתחו" : "המיקרופון לא נפתח") + busy + "."), { name: "Missing" });
+    }
+  }
+}
+
+// ---------- מד עוצמה ----------
+function startMeter(ctx, node) {
+  const an = ctx.createAnalyser(); an.fftSize = 512; node.connect(an);
+  const buf = new Uint8Array(an.fftSize), bar = $("meter").firstElementChild;
+  const loop = () => {
+    if (!R) { bar.style.width = "0"; return; }
+    an.getByteTimeDomainData(buf);
+    let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
+    bar.style.width = Math.min(100, peak / 128 * 140) + "%";
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+// ---------- הקלטה ----------
+async function begin() {
+  closeReview(true);   // הקלטה חדשה בזמן הספירה לאחור: הקודמת נשלחת כמו שהיא
+  const name = ($("name").value.trim() || defaultName());
+  store.set("by", $("by").value.trim());
+  const recId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rv = curRav();
+  const r = { recId, name, mode, rav: rv ? { slug: rv.slug, code: rv.code } : null, ts: Date.now(), paused: false, elapsed: 0, since: 0, seq: 0, queue: Promise.resolve(), streams: [], stops: [] };
+  $("recBtn").disabled = true; $("recBtn").textContent = "מכין…";   // לחיצה נוספת בזמן הטעינה לא פותחת הקלטה שנייה
+  try {
+    if (mode === "audio") await beginAudio(r); else await beginVideo(r);
+  } catch (e) {
+    $("recBtn").disabled = false; $("recBtn").textContent = "הקלטה";
+    r.stops.forEach(f => f()); r.streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+    $("preview").style.display = "none";
+    status(e.name === "NotAllowedError" ? "אין הרשאה למיקרופון/מצלמה/מסך. אשרו בדפדפן (סמל המנעול ליד הכתובת) ונסו שוב." :
+           e.name === "Missing" ? "⚠️ " + e.message : "לא הצלחתי להתחיל: " + e.message, "err");
+    return;
+  }
+  R = r;
+  $("recBtn").disabled = false;
+  try { await tx("live", "readwrite", s => s.put({ recId, name, mode, mime: r.mime, ext: r.ext, ts: r.ts, rav: r.rav, beat: Date.now() })); }
+  catch (e) { r.mem = []; }
+  r.since = performance.now();
+  r.tick = setInterval(tick, 250);
+  r.beat = setInterval(() => tx("live", "readwrite", async s => { const m = await req(s.get(recId)); if (m) { m.beat = Date.now(); m.dur = elapsed(); s.put(m); } }).catch(() => {}), 5000);
+  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {}
+  $("recBtn").textContent = "עצירה"; $("recBtn").classList.add("stop");
+  $("pauseBtn").disabled = false; $("timer").classList.add("on");
+  document.querySelectorAll(".tab,#audioOpts select,#audioOpts input,#vsetBtn").forEach(x => x.disabled = true);
+  status("🔴 מקליט…");
+  fillMics();
+}
+
+function saveChunk(r, blob) {
+  if (!blob || !blob.size) return;
+  const seq = r.seq++;
+  if (r.mem) { r.mem.push(blob); return; }
+  r.queue = r.queue.then(() => tx("chunks", "readwrite", s => s.add({ recId: r.recId, seq, blob })))
+    .catch(() => { r.mem ||= []; r.mem.push(blob); });   // אין שמירה במכשיר: מחזיקים בזיכרון ומורידים בסוף
+}
+
+async function beginAudio(r) {
+  const stream = await gum({ audio: audioConstraints() });
+  r.streams.push(stream);
+  const RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  let ctx = new AudioContext();
+  if (!RATES.includes(ctx.sampleRate)) { ctx.close(); ctx = new AudioContext({ sampleRate: 48000 }); }
+  await ctx.resume();
+  r.ctx = ctx;
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const enc = new lamejs.Mp3Encoder(1, ctx.sampleRate, +$("kbps").value);
+  r.enc = enc; r.pending = []; r.mime = "audio/mpeg"; r.ext = "mp3";
+  proc.onaudioprocess = ev => {
+    if (r.paused || r.done) return;
+    const f = ev.inputBuffer.getChannelData(0), s = new Int16Array(f.length);
+    for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); s[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+    const out = enc.encodeBuffer(s);
+    if (out.length) r.pending.push(new Uint8Array(out));
+  };
+  const mute = ctx.createGain(); mute.gain.value = 0;
+  src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  r.proc = proc;
+  r.flush = setInterval(() => flushAudio(r), 4000);
+  startMeter(ctx, src);
+}
+function flushAudio(r) {
+  if (!r.pending.length) return;
+  const b = new Blob(r.pending, { type: "audio/mpeg" }); r.pending = [];
+  saveChunk(r, b);
+}
+
+// וידאו נסתר שממשיך להתעדכן (display:none עוצר את הפריימים בכרום)
+async function hiddenVideo(stream) {
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.className = "hide-vid"; v.srcObject = stream;
+  document.body.append(v);
+  await v.play().catch(() => {});
+  if (!v.videoWidth) await new Promise(res => { v.onloadedmetadata = res; setTimeout(res, 3000); });
+  return v;
+}
+
+// לולאת הציור רצה מתוך Worker: כשעוברים לחלון של המצגת, כרום מאט טיימרים בדף עצמו,
+// והמצלמה הייתה נתקעת על פריים אחד (כמו ב-ticker.js של תוסף המקליט)
+function startTicker(fn) {
+  const src = "let t=null;onmessage=e=>{if(e.data.a==='start'&&t===null)t=setInterval(()=>postMessage(0),e.data.ms);else if(e.data.a==='stop'){clearInterval(t);t=null}}";
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const w = new Worker(url);
+  w.onmessage = fn;
+  w.postMessage({ a: "start", ms: Math.round(1000 / FPS) });
+  return () => { w.postMessage({ a: "stop" }); w.terminate(); URL.revokeObjectURL(url); };
+}
+
+async function beginVideo(r) {
+  const mime = videoMime();
+  if (mime === null) throw new Error("הדפדפן לא תומך בהקלטת וידאו");
+  const q = +V.vq, dims = { 480: [854, 480], 720: [1280, 720], 1080: [1920, 1080] }[q];
+  const layout = canScreen ? V.layout : "camera";
+  const ctx = new AudioContext(); await ctx.resume(); r.ctx = ctx;
+  const mix = ctx.createMediaStreamDestination(), meterIn = ctx.createGain();
+  meterIn.connect(mix);
+  let videoTrack;
+  if (layout === "camera") {
+    const cam = await gum({
+      video: { facingMode: V.facing, width: { ideal: dims[0] }, height: { ideal: dims[1] } },
+      audio: audioConstraints() });
+    r.streams.push(cam);
+    ctx.createMediaStreamSource(cam).connect(meterIn);
+    const cb = await cameraWithBg(cam, r, dims[0]);
+    if (cb.track) videoTrack = cb.track;
+    else {   // רקע וירטואלי: מציירים על קנבס מתוך Worker, כמו העיגול
+      const canvas = document.createElement("canvas"), c2 = canvas.getContext("2d");
+      const k = Math.min(1, dims[0] / (cb.video.videoWidth || dims[0]));
+      canvas.width = Math.round((cb.video.videoWidth || dims[0]) * k) & ~1;
+      canvas.height = Math.round((cb.video.videoHeight || dims[1]) * k) & ~1;
+      const draw = () => c2.drawImage(cb.vb.process(cb.video), 0, 0, canvas.width, canvas.height);
+      draw();
+      r.stops.push(startTicker(draw));
+      videoTrack = canvas.captureStream(FPS).getVideoTracks()[0];
+    }
+    status("🔴 מקליט…");
+  } else {
+    const disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: FPS, height: { ideal: dims[1] } }, audio: true });
+    r.streams.push(disp);
+    let mic = null, cam = null;
+    try {
+      const s = await gum({ audio: audioConstraints(),
+        video: layout === "screenCam" ? { facingMode: V.facing, width: { ideal: 640 }, height: { ideal: 480 } } : false });
+      r.streams.push(s);
+      mic = s.getAudioTracks().length ? s : null;
+      cam = layout === "screenCam" && s.getVideoTracks().length ? s : null;
+    } catch (e) {
+      if (layout === "screenCam") status("⚠️ המצלמה לא נפתחה, מקליט את המסך בלבד.", "err");
+    }
+    if (disp.getAudioTracks().length) ctx.createMediaStreamSource(new MediaStream(disp.getAudioTracks())).connect(meterIn);
+    if (mic) ctx.createMediaStreamSource(new MediaStream(mic.getAudioTracks())).connect(meterIn);
+    disp.getVideoTracks()[0].onended = () => { if (R === r) finish(); };   // "הפסק שיתוף" של הדפדפן
+    if (cam) {
+      const sv = await hiddenVideo(new MediaStream(disp.getVideoTracks()));
+      const cv = await hiddenVideo(new MediaStream(cam.getVideoTracks()));
+      const cb = await cameraWithBg(cam, r, 640);
+      const camSrc = cb.vb ? () => cb.vb.process(cb.video) : () => cv;
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, dims[1] / (sv.videoHeight || dims[1]));
+      canvas.width = Math.round((sv.videoWidth || dims[0]) * scale) & ~1;
+      canvas.height = Math.round((sv.videoHeight || dims[1]) * scale) & ~1;
+      const c2 = canvas.getContext("2d");
+      const style = { camPos: V.camPos, camSize: V.camSize };   // העתק: שינוי הגדרות באמצע לא משנה את ההקלטה
+      const draw = () => {
+        if (sv.videoWidth && (sv.videoWidth * scale | 0) !== canvas.width && sv.videoHeight) {   // החליפו חלון משותף בגודל אחר
+          c2.fillStyle = "#000"; c2.fillRect(0, 0, canvas.width, canvas.height);
+          const k = Math.min(canvas.width / sv.videoWidth, canvas.height / sv.videoHeight);
+          const w = sv.videoWidth * k, h = sv.videoHeight * k;
+          c2.drawImage(sv, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        } else c2.drawImage(sv, 0, 0, canvas.width, canvas.height);
+        drawCircle(c2, canvas.width, canvas.height, camSrc(), style);
+      };
+      draw();
+      const stopTicker = startTicker(draw);
+      r.stops.push(() => { stopTicker(); sv.srcObject = null; cv.srcObject = null; sv.remove(); cv.remove(); });
+      videoTrack = canvas.captureStream(FPS).getVideoTracks()[0];
+    } else videoTrack = disp.getVideoTracks()[0];
+  }
+  const stream = new MediaStream([videoTrack, ...mix.stream.getAudioTracks()]);
+  const pv = $("preview"); pv.srcObject = new MediaStream([videoTrack]); pv.style.display = "block"; pv.play().catch(() => {});
+  const vbps = { 480: 1e6, 720: 2e6, 1080: 4e6 }[q];
+  const mr = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: vbps, audioBitsPerSecond: 128000,
+    videoKeyFrameIntervalDuration: KEYFRAME_MS }, mime ? { mimeType: mime } : {}));
+  r.mr = mr;
+  r.mime = (mr.mimeType || mime || "video/webm").split(";")[0];
+  r.ext = r.mime.includes("mp4") ? "mp4" : "webm";
+  mr.ondataavailable = e => saveChunk(r, e.data);
+  r.stopped = new Promise(res => mr.onstop = res);
+  mr.start(2000);
+  startMeter(ctx, meterIn);
+}
+
+const elapsed = () => R ? R.elapsed + (R.paused ? 0 : (performance.now() - R.since) / 1000) : 0;
+function tick() { $("timer").textContent = fmt(elapsed()); }
+
+function togglePause() {
+  if (!R) return;
+  if (R.paused) { R.paused = false; R.since = performance.now(); R.mr?.resume(); $("pauseBtn").textContent = "⏸"; status("🔴 מקליט…"); }
+  else { R.elapsed = elapsed(); R.paused = true; R.mr?.pause(); $("pauseBtn").textContent = "▶"; status("⏸ מושהה"); }
+}
+
+async function finish() {
+  const r = R; if (!r || r.done) return;
+  r.dur = elapsed(); r.done = true;
+  clearInterval(r.tick); clearInterval(r.beat); clearInterval(r.flush);
+  $("recBtn").disabled = true;
+  status("שומר…");
+  if (r.mr) { if (r.mr.state !== "inactive") r.mr.stop(); await r.stopped; }
+  else { flushAudio(r); const tail = r.enc.flush(); if (tail.length) saveChunk(r, new Blob([new Uint8Array(tail)], { type: "audio/mpeg" })); r.proc.disconnect(); }
+  r.stops.forEach(f => f());
+  r.streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+  try { r.ctx.close(); } catch (e) {}
+  const pv = $("preview"); pv.srcObject = null; pv.style.display = "none";
+  await r.queue;
+  R = null;
+  try { await wakeLock?.release(); } catch (e) {} wakeLock = null;
+  $("recBtn").textContent = "הקלטה"; $("recBtn").classList.remove("stop"); $("recBtn").disabled = false;
+  $("pauseBtn").disabled = true; $("pauseBtn").textContent = "⏸"; $("timer").classList.remove("on");
+  document.querySelectorAll(".tab,#audioOpts select,#audioOpts input,#vsetBtn").forEach(x => x.disabled = false);
+  $("name").value = "";
+  const meta = { name: r.name, mode: r.mode, mime: r.mime, ext: r.ext, dur: r.dur, ts: r.ts, by: store.get("by"), rav: r.rav };
+  let rec = null;
+  if (r.mem && r.mem.length) {   // הדפדפן לא שומר במכשיר: ממשיכים מהזיכרון
+    rec = Object.assign({ id: r.recId, blob: new Blob(r.mem, { type: r.mime }), memOnly: true }, meta);
+    rec.size = rec.blob.size;
+  } else {
+    try { rec = await assemble(r.recId, meta); } catch (e) {}
+  }
+  if (!rec) { status("לא נקלט כלום.", "err"); return; }
+  rec = await toMp4(rec);
+  status("✅ נשמר במכשיר: " + rec.name + " (" + size(rec.size) + ")", "ok");
+  await renderList();
+  openReview(rec);
+}
+
+// WebM → MP4 בלי קידוד מחדש. אם ההמרה לא אפשרית (למשל VP8 בפיירפוקס) נשאר WebM
+async function toMp4(rec) {
+  if (rec.ext !== "webm") return rec;
+  status("ממיר ל-MP4…");
+  try {
+    const { blob } = await remux(rec.blob, "mp4", null);
+    if (!blob.size) throw new Error("empty");
+    Object.assign(rec, { blob, size: blob.size, mime: "video/mp4", ext: "mp4" });
+    if (!rec.memOnly) await putRec(rec);
+  } catch (e) { console.warn("המרה ל-MP4 נכשלה, נשאר WebM", e); }
+  return rec;
+}
+
+async function assemble(recId, meta) {
+  const parts = (await chunksOf(recId)).sort((a, b) => a.seq - b.seq);
+  if (!parts.length) { await dropLive(recId); return null; }
+  const blob = new Blob(parts.map(p => p.blob), { type: meta.mime });
+  const rec = { id: recId, name: meta.name, mode: meta.mode, mime: meta.mime, ext: meta.ext, dur: meta.dur || 0,
+                ts: meta.ts || Date.now(), by: meta.by || "", rav: meta.rav || null, size: blob.size, blob };
+  await putRec(rec);
+  await dropLive(recId);
+  return rec;
+}
+
+// הקלטות שנקטעו (הדף נסגר / הדפדפן קרס) – מרכיבים מהקטעים שנשמרו
+async function recover() {
+  const lives = await tx("live", "readonly", s => req(s.getAll()));
+  let n = 0;
+  for (const m of lives) {
+    if (Date.now() - (m.beat || 0) < 20000) continue;   // אולי מקליט כרגע בלשונית אחרת
+    const rec = await assemble(m.recId, Object.assign({}, m, { name: m.name + " (שוחזר)", by: store.get("by") }));
+    if (rec) { await toMp4(rec); n++; }
+  }
+  if (n) status("♻️ שוחזרו " + n + " הקלטות שנקטעו.", "ok");
+}
+
+$("recBtn").onclick = () => R ? finish() : reg() ? begin() : askReg(false);
+$("pauseBtn").onclick = togglePause;
+addEventListener("beforeunload", e => { if (R || uploading || review) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", async () => {
+  if (R && document.visibilityState === "visible" && !wakeLock) try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {}
+});
+
+// ---------- סקירה וגזירה לפני השליחה ----------
+let review = null;   // { rec, timer, left, url }
+function openReview(rec) {
+  closeReview(false);
+  const auto = !!cfg().url && !rec.memOnly;
+  review = { rec, left: REVIEW_SECONDS };
+  $("revTitle").textContent = "✅ ההקלטה מוכנה: " + rec.name + " (" + fmt(rec.dur) + ")";
+  const m = document.createElement(rec.mode === "video" ? "video" : "audio");
+  m.controls = true; m.playsInline = true; m.preload = "metadata";
+  review.url = URL.createObjectURL(rec.blob); m.src = review.url;
+  $("revMedia").replaceChildren(m);
+  $("sendNow").hidden = !auto;
+  $("trimDo").textContent = auto ? "✂️ גזירה ושליחה" : "✂️ גזירה";
+  $("trimBox").hidden = true; $("trimOpen").hidden = false;
+  $("review").hidden = false;
+  if (rec.memOnly) {   // אין שמירה במכשיר: מורידים מיד כדי שלא תאבד
+    const a = document.createElement("a"); a.href = review.url; a.download = fileName(rec); a.click();
+    $("countdown").textContent = "⬇️ ההקלטה ירדה כקובץ (הדפדפן הזה לא שומר הקלטות בדף).";
+    return;
+  }
+  if (auto) {
+    const show = () => $("countdown").textContent = `נשלח אוטומטית בעוד ${review.left} שניות. אפשר לגזור קודם את ההתחלה או הסוף.`;
+    show();
+    review.timer = setInterval(() => { if (--review.left <= 0) sendFromReview(); else show(); }, 1000);
+  } else $("countdown").textContent = "";
+}
+function closeReview(send) {
+  if (!review) return;
+  clearInterval(review.timer);
+  const id = review.rec.id;
+  URL.revokeObjectURL(review.url);
+  review = null;
+  $("review").hidden = true; $("revMedia").replaceChildren();
+  if (send && cfg().url) queueUpload(id);
+}
+function sendFromReview() { if (review) closeReview(true); }
+$("sendNow").onclick = sendFromReview;
+
+$("trimOpen").onclick = () => {
+  if (!review) return;
+  clearInterval(review.timer);
+  $("countdown").textContent = "השליחה האוטומטית נעצרה. בחרו התחלה וסוף ולחצו על הגזירה.";
+  const player = $("revMedia").firstElementChild;
+  const dur = isFinite(player.duration) && player.duration > 0 ? player.duration : review.rec.dur;
+  review.dur = dur;
+  for (const id of ["rS", "rE"]) $(id).max = dur.toFixed(1);
+  $("rS").value = 0; $("rE").value = dur.toFixed(1);
+  showTrim();
+  $("trimNote").textContent = review.rec.mode === "video" ? "בווידאו ההתחלה עשויה לזוז עד 2 שניות אחורה (לפריים המלא הקרוב)." : "";
+  $("trimBox").hidden = false; $("trimOpen").hidden = true;
+};
+function showTrim() {
+  let s = +$("rS").value, e = +$("rE").value;
+  if (e - s < 1) { if (document.activeElement === $("rE")) $("rE").value = e = Math.min(review.dur, s + 1); else $("rS").value = s = Math.max(0, e - 1); }
+  $("tS").textContent = fmt(s); $("tE").textContent = fmt(e) + " (אורך " + fmt(e - s) + ")";
+}
+$("rS").oninput = $("rE").oninput = () => {
+  showTrim();
+  const p = $("revMedia").firstElementChild; if (p) p.currentTime = +(document.activeElement === $("rE") ? $("rE").value : $("rS").value);
+};
+$("setS").onclick = () => { $("rS").value = $("revMedia").firstElementChild.currentTime; showTrim(); };
+$("setE").onclick = () => { $("rE").value = $("revMedia").firstElementChild.currentTime; showTrim(); };
+$("trimCancel").onclick = () => { $("trimBox").hidden = true; $("trimOpen").hidden = false; $("countdown").textContent = cfg().url ? "השליחה תתבצע כשתלחצו \"שליחה עכשיו\"." : ""; };
+$("trimDo").onclick = async () => {
+  if (!review) return;
+  const rec = review.rec, s = +$("rS").value, e = +$("rE").value;
+  $("trimDo").disabled = true; $("trimDo").textContent = "גוזר…";
+  try {
+    const whole = s <= 0.2 && e >= review.dur - 0.2;
+    if (!whole) {
+      const { blob, start } = await remux(rec.blob, rec.ext, { start: s, end: e });
+      if (!blob.size) throw new Error("התוצאה ריקה");
+      Object.assign(rec, { blob, size: blob.size, dur: e - start });
+      await putRec(rec);
+    }
+    status("✂️ נגזר: " + rec.name + " (" + fmt(rec.dur) + ")", "ok");
+    $("trimDo").disabled = false;
+    closeReview(true);
+    renderList();
+  } catch (err) {
+    $("trimNote").textContent = "⚠️ הגזירה נכשלה: " + err.message + ". אפשר לשלוח את ההקלטה המלאה.";
+    $("trimDo").disabled = false; $("trimDo").textContent = cfg().url ? "✂️ גזירה ושליחה" : "✂️ גזירה";
+    $("sendNow").hidden = !cfg().url;
+  }
+};
+
+// ---------- רשימת ההקלטות ----------
+const urls = new Map();
+function blobUrl(rec) {
+  const key = rec.id + ":" + rec.size;
+  if (!urls.has(key)) urls.set(key, URL.createObjectURL(rec.blob));
+  return urls.get(key);
+}
+
+async function renderList() {
+  const recs = (await tx("recs", "readonly", s => req(s.getAll()))).sort((a, b) => b.ts - a.ts);
+  const box = $("list");
+  if (!recs.length) { box.innerHTML = '<div class="empty">עוד אין הקלטות.</div>'; return; }
+  box.innerHTML = "";
+  for (const rec of recs) {
+    const d = new Date(rec.ts);
+    const el = document.createElement("div"); el.className = "rec"; el.dataset.id = rec.id;
+    const sent = rec.drive ? (cfg().code ? ` · <a href="${esc(rec.drive)}" target="_blank" rel="noopener">✓ בדרייב</a>` : " · ✓ נשלח למאגר")
+               : rec.up ? " · ⏳ השליחה הופסקה באמצע, תמשיך מאותה נקודה" : "";
+    el.innerHTML = `<div class="t">${rec.mode === "video" ? "🎥" : "🎧"} ${esc(rec.name)}${rec.rav ? ' <span title="יתפרסם בדף השיעורים">🎓</span>' : ""}</div>
+      <div class="m">${d.toLocaleDateString("he-IL")} ${d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })} · ${fmt(rec.dur)} · ${size(rec.size)} · ${rec.ext.toUpperCase()}${sent}</div>
+      <div class="acts">
+        <button class="btn small ghost" data-a="play">▶ השמעה</button>
+        <a class="btn small ghost" data-a="dl" style="text-decoration:none">⬇️ הורדה</a>
+        ${cfg().url && !rec.drive ? `<button class="btn small ghost" data-a="drive">📤 ${rec.up ? "המשך שליחה" : "שליחה למאגר"}</button>` : ""}
+        <button class="btn small ghost" data-a="ren">✏️ שם</button>
+        <button class="btn small ghost" data-a="del">🗑️</button>
+      </div><div class="prog"><i></i></div><div class="m up"></div>`;
+    const dl = el.querySelector("[data-a=dl]");
+    dl.href = blobUrl(rec); dl.download = fileName(rec);
+    el.querySelector("[data-a=play]").onclick = ev => {
+      ev.target.remove();
+      const m = document.createElement(rec.mode === "video" ? "video" : "audio");
+      m.controls = true; m.playsInline = true; m.src = blobUrl(rec);
+      el.querySelector(".acts").before(m); m.play().catch(() => {});
+    };
+    el.querySelector("[data-a=drive]")?.addEventListener("click", () => queueUpload(rec.id));
+    el.querySelector("[data-a=ren]").onclick = async () => {
+      const n = prompt("שם חדש להקלטה:", rec.name); if (!n || !n.trim()) return;
+      const cur = await getRec(rec.id); cur.name = n.trim(); await putRec(cur); renderList();
+    };
+    el.querySelector("[data-a=del]").onclick = async () => {
+      if (!confirm("למחוק את \"" + rec.name + "\" מהמכשיר?" + (rec.drive ? "\n(העותק שנשלח למאגר נשאר)" : "\nהיא עוד לא נשלחה למאגר.")))
+        return;
+      if (review?.rec.id === rec.id) closeReview(false);
+      await tx("recs", "readwrite", s => s.delete(rec.id)); renderList(); showQuota();
+    };
+    box.append(el);
+  }
+  showQuota();
+}
+async function showQuota() {
+  try { const e = await navigator.storage.estimate(); $("quota").textContent = `תפוס כרגע ${size(e.usage)} מתוך כ-${size(e.quota)} שזמינים לדף.`; } catch (e) {}
+}
+
+// ---------- שליחה לגוגל דרייב ----------
+// העלאה במקטעים (resumable) כמו בתוסף המקליט: כתובת ההעלאה נשמרת לפני הבייט הראשון,
+// ניתוק לא מתחיל מאפס, ולחיצה חוזרת / כניסה מחדש ממשיכות את אותו קובץ ולא יוצרות כפול.
+function xhr(method, url, body, headers, onProg) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open(method, url);
+    for (const k in headers || {}) x.setRequestHeader(k, headers[k]);
+    if (onProg) x.upload.onprogress = e => e.lengthComputable && onProg(e.loaded);
+    // Range דרך getAllResponseHeaders: דרייב לא חושף אותו בכל תשובה, ו-getResponseHeader מדפיס שם שגיאה
+    x.onload = () => res({ status: x.status, text: x.responseText, range: (/^range:\s*(.*)$/im.exec(x.getAllResponseHeaders()) || [])[1] || null });
+    x.onerror = x.ontimeout = () => rej(Object.assign(new Error("אין חיבור לאינטרנט"), { net: true }));
+    x.send(body);
+  });
+}
+async function api(body) {
+  const r = await fetch(cfg().url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  return r.json();
+}
+const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(blob); });
+const ERR = { "daily limit": "המאגר קיבל היום את המכסה היומית. ננסה לשלוח שוב בכניסה הבאה",
+              "too big": "ההקלטה גדולה מדי לשליחה (מעל 700MB). אפשר להוריד אותה",
+              "origin": "השליחה אפשרית רק מאתר הקול החמישי",
+              "rav": "קוד הרב שגוי או שהרב הוסר. היכנסו שוב מהקישור האישי" };
+class Fatal extends Error {}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const online = () => navigator.onLine ? Promise.resolve() : new Promise(r => addEventListener("online", r, { once: true }));
+
+let upQ = Promise.resolve(), uploading = false;
+const queueUpload = id => { upQ = upQ.then(() => upload(id)).catch(() => {}); return upQ; };
+
+const nextByte = res => { const m = /bytes=0-(\d+)/.exec(res.range || ""); return m ? +m[1] + 1 : null; };
+
+async function upload(id) {
+  if (!cfg().url) return;
+  let rec = await getRec(id);
+  if (!rec || rec.drive) return;
+  const el = () => document.querySelector(`.rec[data-id="${id}"]`);
+  const say = (t, cls) => { const i = el()?.querySelector(".up"); if (i) { i.textContent = t; i.style.color = cls === "err" ? "var(--rec)" : ""; } else status(t, cls); };
+  const bar = p => { const b = el()?.querySelector(".prog"); if (b) { b.style.display = "block"; b.firstElementChild.style.width = Math.round(p * 100) + "%"; } };
+  const total = rec.blob.size;
+  el()?.querySelector("[data-a=drive]")?.setAttribute("disabled", "");
+  uploading = true;
+  const base = { origin: location.origin, by: rec.by || store.get("by"), name: fileName(rec), mime: rec.mime };
+  if (rec.rav) Object.assign(base, { rav: rec.rav.slug, ravCode: rec.rav.code });
+  let netFails = 0;
+  // שגיאת רשת כשהדפדפן מחובר: אחרי כמה פעמים זה כנראה לא ניתוק אלא חסימה. מוותרים (או שולחים דרך השרת)
+  const netFail = async () => {
+    if (!navigator.onLine) { say("⏳ אין חיבור. השליחה תמשיך כשהרשת תחזור…"); netFails = 0; await online(); await sleep(2000); return; }
+    if (++netFails >= 6) throw Object.assign(new Fatal("אין תקשורת עם הדרייב"), { blocked: true });
+    say("⏳ החיבור נקטע, מנסה שוב…"); await sleep(2000 * netFails);
+  };
+  try {
+    let fileId = null;
+    for (let attempt = 0; !fileId; attempt++) {
+      // 1. כתובת העלאה: ממשיכים את הקיימת (אותו קובץ, אותו גודל) או פותחים חדשה
+      if (!rec.up || rec.up.size !== total) {
+        say("📤 מתחיל לשלוח…");
+        let s;
+        try { s = await api(Object.assign({ action: "session", size: total }, base)); }
+        catch (e) { await online(); await sleep(Math.min(30000, 2000 * (attempt + 1))); continue; }
+        if (!s.ok) {
+          if (ERR[s.error]) throw new Fatal(ERR[s.error]);
+          if (total <= DIRECT_MAX) { fileId = await uploadDirect(rec, base, say); break; }   // גיבוי
+          throw new Fatal(s.error);
+        }
+        rec.up = { url: s.uploadUrl, size: total, created: Date.now() };
+        await putRec(rec);   // לפני הבייט הראשון
+      }
+      // 2. כמה כבר הגיע?
+      let pos = 0;
+      try {
+        const st = await xhr("PUT", rec.up.url, null, { "Content-Range": "bytes */" + total });
+        if (st.status === 200 || st.status === 201) { fileId = JSON.parse(st.text).id; break; }   // כבר הושלם (התשובה הקודמת אבדה)
+        if (st.status === 404 || st.status === 410) { rec.up = null; await putRec(rec); continue; }   // פג תוקף: פותחים חדשה
+        if (st.status === 308) pos = nextByte(st) ?? 0;
+        else if (st.status >= 400 && st.status < 500 && st.status !== 408 && st.status !== 429) { rec.up = null; await putRec(rec); continue; }
+      } catch (e) { await netFail(); continue; }
+      // 3. שולחים מקטע אחרי מקטע
+      while (pos < total && !fileId) {
+        const end = Math.min(pos + CHUNK, total);
+        let res;
+        try {
+          res = await xhr("PUT", rec.up.url, rec.blob.slice(pos, end), { "Content-Range": `bytes ${pos}-${end - 1}/${total}` },
+                          n => { bar((pos + n) / total); say("📤 שולח למאגר… " + Math.round((pos + n) / total * 100) + "%"); });
+        } catch (e) { await netFail(); break; }
+        netFails = 0;
+        if (res.status === 200 || res.status === 201) { fileId = JSON.parse(res.text).id; break; }
+        if (res.status === 308) { pos = nextByte(res) ?? end; continue; }
+        if (res.status === 404 || res.status === 410) { rec.up = null; await putRec(rec); break; }
+        await sleep(Math.min(30000, 2000 * (attempt + 1)));   // 5xx / 429: מנסים שוב מאותה נקודה
+        break;
+      }
+    }
+    rec = await getRec(id) || rec;   // ייתכן שהשם שונה בינתיים
+    if (rec.rav) {   // הקלטה של רב: פתיחה לצפייה ורישום, כדי שתעלה לדף השיעורים שלו
+      try { await api(Object.assign({ action: "ravDone", id: fileId }, base, { data: undefined })); } catch (e) {}
+    }
+    reportOwner(fileId, rec);
+    rec.drive = "https://drive.google.com/file/d/" + fileId + "/view";
+    delete rec.up;
+    await putRec(rec);
+    say("✅ נשלח ונשמר במאגר", "ok");
+    renderList(); listDrive();
+  } catch (e) {
+    if (e.blocked && total <= DIRECT_MAX) {   // ההעלאה הישירה לדרייב חסומה: קובץ קטן נשלח דרך השרת
+      try {
+        const fid = await uploadDirect(rec, base, say);
+        reportOwner(fid, rec);
+        rec = await getRec(id) || rec; rec.drive = "https://drive.google.com/file/d/" + fid + "/view"; delete rec.up;
+        await putRec(rec); say("✅ נשלח ונשמר במאגר", "ok"); renderList(); listDrive(); uploading = false; return;
+      } catch (e2) { e = e2; }
+    }
+    say("⚠️ השליחה למאגר נכשלה: " + e.message + ". ההקלטה שמורה במכשיר.", "err");
+    el()?.querySelector("[data-a=drive]")?.removeAttribute("disabled");
+  } finally { uploading = false; }
+}
+
+// גיבוי לקובץ קטן: בקשה פשוטה דרך השרת (בלי מד התקדמות: Apps Script לא עונה לבקשת preflight)
+async function uploadDirect(rec, base, say) {
+  say("📤 שולח למאגר…");
+  const j = await api(Object.assign({ action: "upload", data: await toB64(rec.blob) }, base));
+  if (!j.ok) throw new Fatal(ERR[j.error] || j.error);
+  return j.id;
+}
+
+async function listDrive() {
+  const { url, code } = cfg(), box = $("driveBox");
+  $("driveCard").hidden = !(url && code);
+  if (!url || !code) return;
+  box.className = ""; box.textContent = "טוען…";
+  try {
+    const j = await (await fetch(url + "?action=list&code=" + encodeURIComponent(code))).json();
+    if (!j.ok) throw new Error(j.error === "code" ? "הקוד שגוי" : j.error);
+    box.innerHTML = `<div class="m" style="margin-bottom:6px"><a href="${esc(j.folder)}" target="_blank" rel="noopener">📂 פתיחת התיקייה בדרייב</a> · ${j.files.length} קבצים</div>` +
+      (j.files.length ? j.files.slice(0, 50).map(f => `<div class="rec"><div class="t">${f.mime.startsWith("video") ? "🎥" : "🎧"} <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a></div>
+        <div class="m">${new Date(f.ts).toLocaleString("he-IL")} · ${size(f.size)}</div></div>`).join("") : '<div class="empty">התיקייה ריקה.</div>');
+  } catch (e) { box.className = "empty"; box.textContent = "לא הצלחתי לקרוא מהדרייב: " + e.message; }
+}
+
+function openCfg() {
+  const { url, code } = cfg();
+  $("cfgUrl").value = url; $("cfgCode").value = code; $("cfgStatus").textContent = "";
+  $("dlg").showModal();
+  if (code) loadRabbis();
+}
+
+// ---------- רבנים ----------
+// בעל האתר מוסיף רב ושולח לו קישור אישי (?rav=<שם>) וקוד. הרב מזין את הקוד פעם אחת במכשיר,
+// ומאז כל הקלטה שלו נשמרת בתיקייה שלו בדרייב, ומשם (C:/record-rabbis) בדף השיעורים שלו בגיטהאב.
+function curRav() { try { return JSON.parse(store.get("rav") || "null"); } catch (e) { return null; } }
+function showRav() {
+  const rv = curRav(), bar = $("ravBar");
+  bar.hidden = !rv;
+  if (!rv) { $("by").hidden = false; return; }
+  bar.innerHTML = `🎓 <b>${esc(rv.name)}</b> · כל הקלטה נשמרת גם ב<a href="${esc(rv.page)}" target="_blank" rel="noopener">דף השיעורים שלך</a> (מתעדכן פעם ביום, בערב) <button id="ravOut">יציאה</button>`;
+  $("by").hidden = true;
+  $("ravOut").onclick = () => { if (confirm("לצאת ממצב הרב במכשיר הזה? הקלטות חדשות לא יעלו לדף השיעורים.")) { store.set("rav", ""); showRav(); } };
+}
+let ravSlugAsked = "";
+function askRav(slug) {
+  ravSlugAsked = slug;
+  $("ravCodeIn").value = ""; $("ravDlgStatus").textContent = "";
+  $("ravDlg").showModal();
+}
+$("ravDlgClose").onclick = () => $("ravDlg").close();
+$("ravDlgOk").onclick = async () => {
+  const code = $("ravCodeIn").value.trim(), st = $("ravDlgStatus");
+  st.className = "status"; st.textContent = "בודק…";
+  try {
+    const j = await api({ action: "ravCheck", rav: ravSlugAsked, ravCode: code });
+    if (!j.ok) throw new Error("הקוד לא נכון");
+    store.set("rav", JSON.stringify({ slug: ravSlugAsked, code, name: j.name, page: j.page }));
+    st.className = "status ok"; st.textContent = "✅ שלום " + j.name;
+    showRav(); setTimeout(() => $("ravDlg").close(), 900);
+  } catch (e) { st.className = "status err"; st.textContent = "⚠️ " + e.message; }
+};
+
+async function loadRabbis() {
+  const { code } = cfg(); if (!code) return;
+  $("ownerRav").hidden = false;
+  const box = $("rabbis");
+  try {
+    const j = await api({ action: "rabbis", code });
+    if (!j.ok) throw new Error(j.error === "code" ? "הקוד שגוי" : j.error);
+    box.innerHTML = j.rabbis.length ? j.rabbis.map(r => `<div class="rec"><b>${esc(r.name)}</b> · קוד: <bdi>${esc(r.ravCode)}</bdi><br>
+      קישור להקלטה: <a href="${esc(r.link)}" target="_blank" rel="noopener" dir="ltr">${esc(r.link)}</a><br>
+      דף השיעורים: <a href="${esc(r.page)}" target="_blank" rel="noopener" dir="ltr">${esc(r.page)}</a></div>`).join("") : "עוד אין רבנים.";
+  } catch (e) { box.textContent = "לא הצלחתי לטעון: " + e.message + " (אם עוד לא עדכנת את קוד השרת – ראה ההוראות)"; }
+}
+$("ravAdd").onclick = async () => {
+  const msg = $("ravAddMsg");
+  const name = $("ravName").value.trim(), slug = $("ravSlug").value.trim().toLowerCase(), ravCode = $("ravCodeNew").value.trim();
+  if (!name || !/^[a-z0-9][a-z0-9-]{1,29}$/.test(slug) || ravCode.length < 4) { msg.textContent = "צריך שם, שם באנגלית (אותיות קטנות, ספרות ומקף) וקוד של 4 תווים לפחות"; return; }
+  msg.textContent = "מוסיף…";
+  try {
+    const j = await api({ action: "addRabbi", code: cfg().code, name, slug, ravCode });
+    if (!j.ok) throw new Error(j.error);
+    msg.textContent = "✅ נוסף. דף השיעורים ייפתח בעדכון היומי (בערב).";
+    $("ravName").value = $("ravSlug").value = $("ravCodeNew").value = "";
+    loadRabbis();
+  } catch (e) { msg.textContent = "⚠️ " + e.message; }
+};
+$("setBtn").onclick = openCfg;
+$("cfgClose").onclick = () => $("dlg").close();
+$("cfgSave").onclick = async () => {
+  const url = $("cfgUrl").value.trim(), code = $("cfgCode").value;
+  const st = $("cfgStatus");
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { st.className = "status err"; st.textContent = "הכתובת צריכה להיות כתובת של אפליקציית Apps Script שמסתיימת ב-/exec"; return; }
+  st.className = "status"; st.textContent = "בודק…";
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "check", code }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error === "code" ? "הקוד שגוי" : j.error);
+    store.set("url", url === DRIVE_URL ? "" : url); store.set("code", code);
+    st.className = "status ok"; st.textContent = "✅ מחובר לדרייב";
+    listDrive(); renderList(); loadRabbis();
+  } catch (e) { st.className = "status err"; st.textContent = "⚠️ " + e.message; }
+};
+
+$("by").value = store.get("by");
+$("by").onchange = () => store.set("by", $("by").value.trim());
+$("sendNote").hidden = !cfg().url;
+showRav();
+regInit();
+{ const want = new URLSearchParams(location.search).get("rav");
+  if (want && /^[a-z0-9][a-z0-9-]{1,29}$/.test(want) && curRav()?.slug !== want && cfg().url) askRav(want); }
+showVset();
+updateNote();
+try { navigator.storage?.persist?.(); } catch (e) {}
+(async () => {
+  try { await recover(); await renderList(); } catch (e) { status("⚠️ השמירה במכשיר לא זמינה בדפדפן הזה (מצב גלישה פרטית?). אפשר להקליט, וההקלטה תרד כקובץ.", "err"); }
+  fillMics(); listDrive();
+  // הקלטות שעוד לא נשלחו (אין רשת / מכסה יומית / הדף נסגר באמצע שליחה) – ממשיכים עכשיו
+  try { if (cfg().url) for (const r of await tx("recs", "readonly", s => req(s.getAll()))) if (!r.drive) queueUpload(r.id); } catch (e) {}
+})();
+</script>
+</body></html>
